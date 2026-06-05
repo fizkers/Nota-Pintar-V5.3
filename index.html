@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotaPintar V5.3 - Kalkulator Struk Kasir Premium</title>
+    <!-- ULTRA-STABLE TAILWIND CSS V3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons & Html2Canvas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap');
+        
+        .gaya-struk-txt {
+            font-family: 'Courier Prime', 'Courier', 'Share Tech Mono', monospace;
+            color: #000000 !important;
+            background-color: #ffffff !important;
+        }
+        
+        .gaya-struk-txt * {
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #struk-wrapper, #struk-wrapper * {
+                visibility: visible;
+            }
+            #struk-wrapper {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen pb-12">
+
+    <!-- ================= PREMIUM TOAST NOTIFICATION ================= -->
+    <div id="custom-toast" class="fixed top-5 right-5 z-[9999] transform translate-x-full opacity-0 transition-all duration-300 ease-out max-w-sm w-full bg-white rounded-xl shadow-2xl p-4 flex items-center gap-3 pointer-events-none border-l-4 no-print">
+        <div id="toast-icon" class="text-xl"></div>
+        <div id="toast-message" class="text-xs sm:text-sm font-semibold text-slate-800"></div>
+    </div>
+
+    <!-- ================= PREMIUM CONFIRMATION MODAL ================= -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4 no-print">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center transform scale-95 opacity-0 transition-all duration-300 ease-out">
+            <div class="w-14 h-14 bg-red-50 text-red-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Konfirmasi Tindakan</h3>
+            <p id="modal-message" class="text-sm text-slate-500 mb-5 leading-relaxed"></p>
+            <div class="flex gap-2 justify-center">
+                <button id="modal-btn-batal" class="flex-1 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs sm:text-sm transition cursor-pointer">Batal</button>
+                <button id="modal-btn-konfirmasi" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs sm:text-sm transition cursor-pointer">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar Header dengan Menu Hamburger -->
+    <header class="bg-slate-900 text-white shadow-md p-4 mb-6 no-print relative z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i class="fa-solid fa-print text-emerald-400"></i> NotaPintar <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/30">V5.3</span>
+            </h1>
+            
+            <div class="flex items-center gap-4">
+                <span class="hidden md:inline text-sm bg-slate-800 px-3 py-1 rounded-full text-slate-300">HFZ Company Office</span>
+                
+                <!-- Tombol Hamburger -->
+                <div class="relative">
+                    <button id="btn-hamburger" onclick="toggleMenu(event)" class="text-white hover:text-emerald-400 focus:outline-none p-2 rounded-lg bg-slate-800 transition cursor-pointer flex items-center justify-center w-10 h-10">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    
+                    <!-- Dropdown Menu Hamburger -->
+                    <div id="dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-2 text-slate-800 z-50">
+                        <button onclick="resetForm()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 flex items-center gap-2 text-red-600 font-medium cursor-pointer">
+                            <i class="fa-solid fa-rotate-left w-5"></i> Buat Nota Baru (Reset)
+                        </button>
+                        <button onclick="salinTeksTxt()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 flex items-center gap-2 text-slate-700 cursor-pointer">
+                            <i class="fa-solid fa-file-lines w-5 text-amber-600"></i> Salin Teks Nota (TXT)
+                        </button>
+                        <hr class="border-slate-100 my-1">
+                        <div class="px-4 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pusat Bantuan</div>
+                        <a href="https://wa.me/628123456789" target="_blank" class="w-full text-left block px-4 py-2.5 text-sm hover:bg-slate-100 flex items-center gap-2 text-slate-700 cursor-pointer">
+                            <i class="fa-brands fa-whatsapp w-5 text-emerald-600 text-base"></i> Hubungi CS Toko
+                        </a>
+                        <div class="px-4 pt-2 pb-1 text-[10px] text-slate-400 border-t border-slate-100 mt-1">
+                            System Version: 5.3.0 (Premium UI)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- ================= KIRI: FORM INPUT MULTI-HALAMAN ================= -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
+            
+            <!-- Menu Navigasi Per Halaman (Tabs) -->
+            <div class="flex border-b border-slate-200 mb-6 gap-2">
+                <button id="btn-hal-toko" onclick="gantiHalaman(1)" class="flex-1 py-2 px-1 text-center border-b-2 border-slate-900 text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-shop"></i> 1. Toko
+                </button>
+                <button id="btn-hal-barang" onclick="gantiHalaman(2)" class="flex-1 py-2 px-1 text-center border-b-2 border-transparent text-slate-500 font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-basket-shopping"></i> 2. Barang
+                </button>
+                <button id="btn-hal-bayar" onclick="gantiHalaman(3)" class="flex-1 py-2 px-1 text-center border-b-2 border-transparent text-slate-500 font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-calculator"></i> 3. Bayar & Aksi
+                </button>
+            </div>
+
+            <!-- HALAMAN 1: INFO TOKO & KURIR -->
+            <div id="hal-toko" class="space-y-5">
+                <h2 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-circle-info text-slate-500"></i> Data Identitas Toko</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nama Toko</label>
+                        <input type="text" id="input-nama-toko" placeholder="Contoh: Toko Berkah Jaya" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nomor HP Toko</label>
+                        <input type="text" id="input-hp-toko" placeholder="Contoh: 08123456789" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Alamat Toko</label>
+                        <input type="text" id="input-alamat-toko" placeholder="Contoh: Jl. Diponegoro No. 45" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                </div>
+                
+                <h2 class="text-base font-bold text-slate-900 pt-3"><i class="fa-solid fa-truck text-slate-500"></i> Ekspedisi / Pengiriman</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Jasa Pengirim / Kurir</label>
+                        <input type="text" id="input-kurir" placeholder="Contoh: J&T Express / Ambil Sendiri" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Estimasi Waktu Kirim</label>
+                        <input type="text" id="input-estimasi" placeholder="Contoh: 1-2 Hari / Instan" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                </div>
+                <div class="flex justify-end pt-4">
+                    <button onclick="gantiHalaman(2)" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 transition cursor-pointer">Lanjut Ke Barang <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+
+            <!-- HALAMAN 2: INPUT DAFTAR BARANG -->
+            <div id="hal-barang" class="space-y-5 hidden">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-emerald-600"></i> Tambah Barang Baru
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Barang</label>
+                            <input type="text" id="item-nama" placeholder="Ketik nama produk..." class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Satuan (Rp)</label>
+                            <input type="number" id="item-harga" placeholder="0" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Qty</label>
+                            <input type="number" id="item-jumlah" value="1" min="1" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div class="md:col-span-1">
+                            <button onclick="tambahItem()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-lg text-sm font-bold transition flex justify-center items-center h-[38px] cursor-pointer">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Keranjang Belanja</label>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                    <th class="p-2.5">Nama</th>
+                                    <th class="p-2.5">Harga</th>
+                                    <th class="p-2.5">Qty</th>
+                                    <th class="p-2.5">Total</th>
+                                    <th class="p-2.5 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-input-item">
+                                <!-- JS Input Data -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="flex justify-between pt-4">
+                    <button onclick="gantiHalaman(1)" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-300 transition cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                    <button onclick="gantiHalaman(3)" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800 transition cursor-pointer">Lanjut Ke Pembayaran <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+
+            <!-- HALAMAN 3: PAJAK, DISKON & METODE PEMBAYARAN -->
+            <div id="hal-bayar" class="space-y-5 hidden">
+                <h2 class="text-base font-bold text-slate-900 mb-3"><i class="fa-solid fa-calculator text-slate-500"></i> Finansial & Opsi Pembayaran</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Ongkos Kirim (Rp)</label>
+                        <input type="number" id="input-ongkir" value="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Potongan Diskon (Rp)</label>
+                        <input type="number" id="input-diskon" value="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pajak / PPN (%)</label>
+                        <input type="number" id="input-pajak" value="0" placeholder="Contoh: 11" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900" oninput="updateStruk()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Metode Pembayaran</label>
+                        <select id="input-metode" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:outline-none focus:border-slate-900 cursor-pointer" onchange="updateStruk()">
+                            <option value="">- Pilih Metode -</option>
+                            <option value="Tunai / Cash">Tunai / Cash</option>
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Panel Cetak Ekspor Final -->
+                <div class="space-y-3 pt-6 border-t border-slate-200">
+                    <button onclick="window.print()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 text-base cursor-pointer">
+                        <i class="fa-solid fa-print"></i> Cetak Struk / Simpan PDF
+                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="salinGambar()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-xl transition flex justify-center items-center gap-1 text-xs cursor-pointer">
+                            <i class="fa-solid fa-copy"></i> Salin Gambar
+                        </button>
+                        <button onclick="salinTeksTxt()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-xl transition flex justify-center items-center gap-1 text-xs cursor-pointer">
+                            <i class="fa-solid fa-file-alt"></i> Salin Teks (TXT)
+                        </button>
+                        <button onclick="unduhGambarJpg()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition flex justify-center items-center gap-1 text-xs cursor-pointer">
+                            <i class="fa-solid fa-image"></i> Simpan JPG
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-start pt-2">
+                    <button onclick="gantiHalaman(2)" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-300 transition cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= KANAN: LIVE PREVIEW STRUK ================= -->
+        <div class="lg:col-span-5 flex justify-center items-start w-full">
+            <div id="struk-wrapper" class="bg-white p-4 rounded-md shadow-md border border-slate-200 w-full max-w-[340px]">
+                <div id="struk-cetak" class="gaya-struk-txt w-full text-[12px] p-2 leading-relaxed">
+                    
+                    <!-- Header Struk -->
+                    <div class="text-center">
+                        <h2 id="view-nama-toko" class="text-[15px] font-bold uppercase tracking-wider">-</h2>
+                        <p id="view-alamat-toko" class="text-[11px] font-normal">-</p>
+                        <p id="view-hp-toko" class="text-[11px] font-normal">-</p>
+                        <p id="view-waktu" class="text-[10px] text-left font-normal tracking-tight mt-2 border-b border-black pb-1">-</p>
+                    </div>
+
+                    <!-- Daftar Item -->
+                    <div class="my-2">
+                        <div id="view-daftar-item" class="space-y-2">
+                            <!-- JS Inject -->
+                        </div>
+                    </div>
+
+                    <p class="font-normal my-2 border-t border-black"></p>
+
+                    <!-- Rincian Finansial -->
+                    <div class="space-y-1 font-normal">
+                        <div class="flex justify-between">
+                            <span>TOTAL ITEM:</span>
+                            <span id="view-total-qty" class="font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>SUBTOTAL:</span>
+                            <span id="view-subtotal">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>DISKON:</span>
+                            <span id="view-diskon">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span id="label-view-pajak">PAJAK (0%):</span>
+                            <span id="view-pajak">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>ONGKOS KIRIM:</span>
+                            <span id="view-ongkir">Rp 0</span>
+                        </div>
+                        <div class="text-[11px] pt-1">
+                            KURIR : <span id="view-kurir" class="font-bold uppercase">-</span> (<span id="view-estimasi" class="uppercase">-</span>)
+                        </div>
+                        <div class="text-[11px]">
+                            BAYAR : <span id="view-metode" class="font-bold uppercase">-</span>
+                        </div>
+                        
+                        <p class="font-normal my-2 border-t border-black"></p>
+                        
+                        <div class="flex justify-between text-[13px] font-bold">
+                            <span>TOTAL AKHIR:</span>
+                            <span id="view-total-akhir">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <p class="font-normal my-2 border-t border-black"></p>
+
+                    <!-- Footer Struk -->
+                    <div class="text-center space-y-1 text-[11px] font-normal">
+                        <p class="font-bold">TERIMA KASIH ATAS KUNJUNGAN ANDA</p>
+                        <p>Barang yang sudah dibeli tidak dapat ditukar atau dikembalikan.</p>
+                        <div class="pt-1">
+                            <p class="font-semibold">Layanan Konsumen & Pengaduan:</p>
+                            <p>Hubungi Customer Service di Nomor HP Toko</p>
+                            <p>Instagram: @official_store_id</p>
+                        </div>
+                        <p class="font-normal pt-1 border-t border-dashed border-black"></p>
+                        <div class="text-[10px] text-black font-semibold">
+                            NOTAPINTAR V5.3 - HFZ COMPANY OFFICE
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let daftarBelanja = [];
+        let toastTimeout;
+        let activeConfirmCallback = null;
+
+        function formatRupiah(angka) {
+            return "Rp " + new Intl.NumberFormat("id-ID").format(angka);
+        }
+
+        // ================= INTERAKTIF NOTIFIKASI SYSTEM =================
+        function showToast(pesan, tipe = 'success') {
+            const toast = document.getElementById('custom-toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+            
+            msg.innerText = pesan;
+            
+            // Atur gaya desain berdasarkan tipe pop-up
+            toast.className = "fixed top-5 right-5 z-[9999] transform translate-x-full opacity-0 transition-all duration-300 ease-out max-w-sm w-full bg-white rounded-xl shadow-2xl p-4 flex items-center gap-3 border-l-4 no-print";
+            
+            if (tipe === 'success') {
+                toast.classList.add('border-emerald-500');
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i>';
+            } else if (tipe === 'error') {
+                toast.classList.add('border-red-500');
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-red-500"></i>';
+            } else if (tipe === 'warning') {
+                toast.classList.add('border-amber-500');
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-500"></i>';
+            }
+            
+            // Jalankan animasi muncul
+            clearTimeout(toastTimeout);
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            
+            // Otomatis hilang dalam 3.5 detik
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3500);
+        }
+
+        function showConfirm(pesan, callbackKonfirmasi) {
+            const modal = document.getElementById('custom-modal');
+            const modalBox = document.getElementById('modal-box');
+            document.getElementById('modal-message').innerText = pesan;
+            
+            activeConfirmCallback = callbackKonfirmasi;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                modalBox.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        function tutupConfirmModal() {
+            const modal = document.getElementById('custom-modal');
+            const modalBox = document.getElementById('modal-box');
+            
+            modalBox.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+                activeConfirmCallback = null;
+            }, 300);
+        }
+
+        // Listener Tombol Modal
+        document.getElementById('modal-btn-batal').addEventListener('click', tutupConfirmModal);
+        document.getElementById('modal-btn-konfirmasi').addEventListener('click', () => {
+            if (activeConfirmCallback) activeConfirmCallback();
+            tutupConfirmModal();
+        });
+
+
+        // TOGGLE MENU HAMBURGER
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dropdown-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // TUTUP MENU JIKA DIKLIK DI LUAR
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('dropdown-menu');
+            const btn = document.getElementById('btn-hamburger');
+            if (menu && btn) {
+                if (!btn.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            }
+        });
+
+        // RESET FORM NOTA (Menggunakan Custom Modal)
+        function resetForm() {
+            showConfirm("Apakah Anda yakin ingin menghapus semua data transaksi dan membuat nota baru dari awal?", function() {
+                document.getElementById('input-nama-toko').value = "";
+                document.getElementById('input-hp-toko').value = "";
+                document.getElementById('input-alamat-toko').value = "";
+                document.getElementById('input-kurir').value = "";
+                document.getElementById('input-estimasi').value = "";
+                document.getElementById('input-metode').value = "";
+                document.getElementById('input-ongkir').value = 0;
+                document.getElementById('input-diskon').value = 0;
+                document.getElementById('input-pajak').value = 0;
+                
+                daftarBelanja = [];
+                updateStruk();
+                gantiHalaman(1);
+                document.getElementById('dropdown-menu').classList.add('hidden');
+                showToast("Semua data transaksi berhasil di-reset!", "success");
+            });
+        }
+
+        // NAVIGASI HALAMAN MULTI-TABS
+        function gantiHalaman(noHalaman) {
+            const halamanList = [
+                { btn: document.getElementById('btn-hal-toko'), hal: document.getElementById('hal-toko') },
+                { btn: document.getElementById('btn-hal-barang'), hal: document.getElementById('hal-barang') },
+                { btn: document.getElementById('btn-hal-bayar'), hal: document.getElementById('hal-bayar') }
+            ];
+
+            halamanList.forEach((item, index) => {
+                if ((index + 1) === noHalaman) {
+                    item.hal.classList.remove('hidden');
+                    item.btn.classList.add('border-slate-900', 'text-slate-900', 'font-bold');
+                    item.btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                } else {
+                    item.hal.classList.add('hidden');
+                    item.btn.classList.remove('border-slate-900', 'text-slate-900', 'font-bold');
+                    item.btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateWaktu() {
+            const sekarang = new Date();
+            const opsi = { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', 
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false 
+            };
+            const elementWaktu = document.getElementById('view-waktu');
+            if (elementWaktu) {
+                elementWaktu.innerText = sekarang.toLocaleDateString('id-ID', opsi).toUpperCase() + " WIB";
+            }
+        }
+        setInterval(updateWaktu, 1000);
+
+        function updateStruk() {
+            const namaToko = document.getElementById('input-nama-toko').value || "-";
+            const hpToko = document.getElementById('input-hp-toko').value || "-";
+            const alamatToko = document.getElementById('input-alamat-toko').value || "-";
+            const kurir = document.getElementById('input-kurir').value || "-";
+            const estimasi = document.getElementById('input-estimasi').value || "-";
+            const metode = document.getElementById('input-metode').value || "-";
+            
+            const ongkir = parseFloat(document.getElementById('input-ongkir').value) || 0;
+            const diskon = parseFloat(document.getElementById('input-diskon').value) || 0;
+            const persenPajak = parseFloat(document.getElementById('input-pajak').value) || 0;
+
+            document.getElementById('view-nama-toko').innerText = namaToko;
+            document.getElementById('view-hp-toko').innerText = "HP: " + hpToko;
+            document.getElementById('view-alamat-toko').innerText = alamatToko;
+            document.getElementById('view-kurir').innerText = kurir;
+            document.getElementById('view-estimasi').innerText = estimasi;
+            document.getElementById('view-metode').innerText = metode;
+
+            const tabelInput = document.getElementById('tabel-input-item');
+            const viewDaftarItem = document.getElementById('view-daftar-item');
+            
+            tabelInput.innerHTML = "";
+            viewDaftarItem.innerHTML = "";
+
+            let subtotalBarang = 0;
+            let totalQty = 0;
+
+            if(daftarBelanja.length === 0) {
+                viewDaftarItem.innerHTML = `<div class="text-center italic text-slate-400 py-2">(Belum ada item produk)</div>`;
+            }
+
+            daftarBelanja.forEach((item, index) => {
+                const totalHargaItem = item.harga * item.jumlah;
+                subtotalBarang += totalHargaItem;
+                totalQty += item.jumlah;
+
+                const barisForm = document.createElement('tr');
+                barisForm.className = "border-b border-slate-200 hover:bg-slate-50 text-xs sm:text-sm";
+                barisForm.innerHTML = `
+                    <td class="p-2 font-medium text-slate-700">${item.nama}</td>
+                    <td class="p-2">${formatRupiah(item.harga)}</td>
+                    <td class="p-2 font-bold">${item.jumlah}</td>
+                    <td class="p-2">${formatRupiah(totalHargaItem)}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="hapusItem(${index})" class="text-red-500 hover:text-red-700 transition cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tabelInput.appendChild(barisForm);
+
+                const divItemStruk = document.createElement('div');
+                divItemStruk.className = "text-[12px]";
+                divItemStruk.innerHTML = `
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-12 font-bold uppercase">${item.nama}</div>
+                        <div class="col-span-6">${formatRupiah(item.harga)} x ${item.jumlah}</div>
+                        <div class="col-span-6 text-right font-bold">${formatRupiah(totalHargaItem)}</div>
+                    </div>
+                `;
+                viewDaftarItem.appendChild(divItemStruk);
+            });
+
+            const dasarPajak = (subtotalBarang - diskon) < 0 ? 0 : (subtotalBarang - diskon);
+            const nominalPajak = dasarPajak * (persenPajak / 100);
+            const totalAkhirSemuanya = dasarPajak + nominalPajak + ongkir;
+
+            document.getElementById('view-total-qty').innerText = totalQty;
+            document.getElementById('view-subtotal').innerText = formatRupiah(subtotalBarang);
+            document.getElementById('view-diskon').innerText = diskon > 0 ? "- " + formatRupiah(diskon) : "Rp 0";
+            document.getElementById('label-view-pajak').innerText = `PAJAK (PPN ${persenPajak}%):`;
+            document.getElementById('view-pajak').innerText = formatRupiah(nominalPajak);
+            document.getElementById('view-ongkir').innerText = formatRupiah(ongkir);
+            document.getElementById('view-total-akhir').innerText = formatRupiah(totalAkhirSemuanya < 0 ? 0 : totalAkhirSemuanya);
+        }
+
+        function tambahItem() {
+            const namaInput = document.getElementById('item-nama');
+            const hargaInput = document.getElementById('item-harga');
+            const jumlahInput = document.getElementById('item-jumlah');
+
+            const nama = namaInput.value.trim();
+            const harga = parseFloat(hargaInput.value);
+            const jumlah = parseInt(jumlahInput.value);
+
+            if (nama === "" || isNaN(harga) || harga <= 0 || isNaN(jumlah) || jumlah <= 0) {
+                showToast("Form input gagal! Isi nama barang, kuantitas, & harga dengan benar.", "warning");
+                return;
+            }
+
+            daftarBelanja.push({ nama, harga, jumlah });
+            namaInput.value = "";
+            hargaInput.value = "";
+            jumlahInput.value = "1";
+
+            updateStruk();
+            showToast(`Berhasil menambahkan item: "${nama}"`, "success");
+            namaInput.focus();
+        }
+
+        function hapusItem(index) {
+            const namaTerhapus = daftarBelanja[index].nama;
+            daftarBelanja.splice(index, 1);
+            updateStruk();
+            showToast(`Menghapus produk "${namaTerhapus}" dari keranjang.`, "warning");
+        }
+
+        // SALIN STRUK BERBASIS TEKS (TXT / WA READY)
+        function salinTeksTxt() {
+            const namaToko = document.getElementById('input-nama-toko').value.trim() || "TOKO SAYA";
+            const hpToko = document.getElementById('input-hp-toko').value.trim() || "-";
+            const alamatToko = document.getElementById('input-alamat-toko').value.trim() || "-";
+            const kurir = document.getElementById('input-kurir').value.trim() || "-";
+            const estimasi = document.getElementById('input-estimasi').value.trim() || "-";
+            const metode = document.getElementById('input-metode').value || "-";
+            
+            const ongkir = parseFloat(document.getElementById('input-ongkir').value) || 0;
+            const diskon = parseFloat(document.getElementById('input-diskon').value) || 0;
+            const persenPajak = parseFloat(document.getElementById('input-pajak').value) || 0;
+            
+            let subtotalBarang = 0;
+            let totalQty = 0;
+            let barisItemTxt = "";
+            
+            daftarBelanja.forEach(item => {
+                const totalHargaItem = item.harga * item.jumlah;
+                subtotalBarang += totalHargaItem;
+                totalQty += item.jumlah;
+                barisItemTxt += `*${item.nama.toUpperCase()}*\n  ${item.jumlah} x ${formatRupiah(item.harga)} = ${formatRupiah(totalHargaItem)}\n`;
+            });
+            
+            const dasarPajak = (subtotalBarang - diskon) < 0 ? 0 : (subtotalBarang - diskon);
+            const nominalPajak = dasarPajak * (persenPajak / 100);
+            const totalAkhirSemuanya = dasarPajak + nominalPajak + ongkir;
+            const waktuSistem = document.getElementById('view-waktu').innerText;
+            
+            let teksFinal = "================================\n" +
+                             "      *" + namaToko.toUpperCase() + "*\n" +
+                             "================================\n" +
+                             "Alamat : " + alamatToko + "\n" +
+                             "No. HP : " + hpToko + "\n" +
+                             "Waktu  : " + waktuSistem + "\n" +
+                             "--------------------------------\n" +
+                             (barisItemTxt || "(Belum ada produk)\n") +
+                             "--------------------------------\n" +
+                             "TOTAL QTY    : " + totalQty + "\n" +
+                             "SUBTOTAL     : " + formatRupiah(subtotalBarang) + "\n" +
+                             "DISKON       : " + (diskon > 0 ? "- " + formatRupiah(diskon) : "Rp 0") + "\n" +
+                             "PAJAK ("+persenPajak+"%)  : " + formatRupiah(nominalPajak) + "\n" +
+                             "ONGKOS KIRIM : " + formatRupiah(ongkir) + "\n" +
+                             "--------------------------------\n" +
+                             "*TOTAL AKHIR  : " + formatRupiah(totalAkhirSemuanya) + "*\n" +
+                             "--------------------------------\n" +
+                             "EKSPEDISI    : " + kurir.toUpperCase() + " (" + estimasi.toUpperCase() + ")\n" +
+                             "PEMBAYARAN   : " + metode.toUpperCase() + "\n" +
+                             "================================\n" +
+                             " TERIMA KASIH ATAS KUNJUNGAN ANDA\n" +
+                             "  NOTAPINTAR V5.3 - HFZ COMPANY\n" +
+                             "================================";
+
+            navigator.clipboard.writeText(teksFinal).then(() => {
+                showToast("Nota TXT berhasil disalin! Silakan tempel (Ctrl+V) di WhatsApp.", "success");
+                document.getElementById('dropdown-menu').classList.add('hidden');
+            }).catch(err => {
+                showToast("Gagal menyalin teks transaksi.", "error");
+                console.error(err);
+            });
+        }
+
+        function salinGambar() {
+            const elemenStruk = document.getElementById('struk-cetak');
+            const opsiCanvas = { scale: 3, backgroundColor: '#ffffff', logging: false, useCORS: true };
+
+            html2canvas(elemenStruk, opsiCanvas).then(canvas => {
+                canvas.toBlob(blob => {
+                    if (!blob) {
+                        showToast("Gagal memproses pembuatan salin gambar.", "error");
+                        return;
+                    }
+                    navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]).then(() => {
+                        showToast("Gambar struk BERHASIL DISALIN! Silakan langsung Tempel (Ctrl+V) ke WhatsApp.", "success");
+                    }).catch(err => {
+                        showToast("Browser memblokir sistem salin. Gunakan fitur 'Simpan JPG' atau 'Salin Teks'.", "warning");
+                    });
+                }, 'image/png');
+            }).catch(err => {
+                showToast("Terjadi kendala teknis rendering grafis gambar.", "error");
+            });
+        }
+
+        function unduhGambarJpg() {
+            const elemenStruk = document.getElementById('struk-cetak');
+            let namaFileToko = document.getElementById('input-nama-toko').value.trim().replace(/\s+/g, '-').toLowerCase();
+            if(namaFileToko === "-" || namaFileToko === "") namaFileToko = "toko";
+            
+            const opsiCanvas = { scale: 3, backgroundColor: '#ffffff', logging: false, useCORS: true };
+
+            html2canvas(elemenStruk, opsiCanvas).then(canvas => {
+                const linkUnduh = document.createElement('a');
+                linkUnduh.className = 'no-print';
+                linkUnduh.href = canvas.toDataURL('image/jpeg', 0.95);
+                linkUnduh.download = `struk-${namaFileToko}-2026.jpg`;
+                
+                document.body.appendChild(linkUnduh);
+                linkUnduh.click();
+                document.body.removeChild(linkUnduh);
+                showToast("File JPG Struk berhasil diunduh ke penyimpanan Anda.", "success");
+            }).catch(err => {
+                showToast("Gagal memproses konversi file gambar JPG.", "error");
+            });
+        }
+
+        window.onload = function() {
+            updateWaktu();
+            updateStruk();
+        };
+    </script>
+</body>
+</html>
